@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'my-super-secret-password-do-not-use-in-prod'  # BAD PRACTICE
+app.config['SECRET_KEY2']  = 'erg9ujherfhds9u8erg98hsfdgju9' # BAD PRACTICE
 
 # In-memory bug list (dummy data)
 bugs = [
