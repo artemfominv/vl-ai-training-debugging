@@ -20,14 +20,46 @@ def calculate_severity():
         urgency = request.form["urgency"]            # string, e.g. "high"
         urgency_map = {"low": "1", "medium": "2", "high": "3"}  # strings on purpose
         urgency_multiplier = urgency_map.get(urgency, "1")      # string, e.g. "3"
-        score = impact * urgency_multiplier          # TypeError: can't multiply str by str
+        score = int(impact) * int(urgency_multiplier)          # Fixed: convert strings to integers
         return render_template("severity_result.html", score=score)
     return render_template("calculate_severity.html")
 
 def format_username(email):
     """Takes jane.doe@example.com -> Doe, Jane"""
-    name_part = email.split("@")[0]  # Fixed: get the name part before @
-    first, last = name_part.split(".")  # This will still raise for edge cases
+    if not email or not isinstance(email, str):
+        raise ValueError("Email must be a non-empty string")
+    
+    email = email.strip()
+    if not email:
+        raise ValueError("Email must be a non-empty string")
+    
+    if "@" not in email:
+        raise ValueError("Email must contain @ symbol")
+    
+    email_parts = email.split("@")
+    if len(email_parts) != 2:
+        raise ValueError("Email must contain exactly one @ symbol")
+    
+    name_part, domain_part = email_parts
+    
+    if not name_part:
+        raise ValueError("Email must have a name part before @")
+    
+    if not domain_part:
+        raise ValueError("Email must have a domain part after @")
+    
+    if "." not in name_part:
+        raise ValueError("Name part must contain a period to separate first and last name")
+    
+    name_parts = name_part.split(".")
+    if len(name_parts) != 2:
+        raise ValueError("Name part must contain exactly one period")
+    
+    first, last = name_parts
+    
+    if not first or not last:
+        raise ValueError("Both first and last name must be non-empty")
+    
     return f"{last.capitalize()}, {first.capitalize()}"
 
 def calculate_bug_priority(severity, assigned_team_size):
