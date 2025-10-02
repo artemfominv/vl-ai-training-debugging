@@ -16,18 +16,60 @@ def index():
 @app.route("/calculate_severity", methods=["GET", "POST"])
 def calculate_severity():
     if request.method == "POST":
-        impact = request.form["impact"]              # string, e.g. "10"
+        impact = int(request.form["impact"])         # convert to int
         urgency = request.form["urgency"]            # string, e.g. "high"
-        urgency_map = {"low": "1", "medium": "2", "high": "3"}  # strings on purpose
-        urgency_multiplier = urgency_map.get(urgency, "1")      # string, e.g. "3"
-        score = impact * urgency_multiplier          # TypeError: can't multiply str by str
+        urgency_map = {"low": 1, "medium": 2, "high": 3}  # use integers
+        urgency_multiplier = urgency_map.get(urgency, 1)   # integer, e.g. 3
+        score = impact * urgency_multiplier          # now both are integers
         return render_template("severity_result.html", score=score)
     return render_template("calculate_severity.html")
 
 def format_username(email):
-    """Takes jane.doe@example.com -> Doe, Jane"""
-    name_part = email.split("@")[0]  # Fixed: get the name part before @
-    first, last = name_part.split(".")  # This will still raise for edge cases
+    """Takes jane.doe@example.com -> Doe, Jane
+    
+    Args:
+        email: Email address in firstname.lastname@domain.com format
+        
+    Returns:
+        str: Formatted name as "Lastname, Firstname"
+        
+    Raises:
+        ValueError: If email is None, empty, or doesn't contain proper format
+    """
+    # Check for None input
+    if email is None:
+        raise ValueError("Email cannot be None")
+    
+    # Check for empty string
+    if not email or email.strip() == "":
+        raise ValueError("Email cannot be empty")
+    
+    # Check if email contains @ symbol
+    if "@" not in email:
+        raise ValueError("Email must contain @ symbol")
+    
+    # Split on @ and get name part
+    parts = email.split("@")
+    if len(parts) != 2 or not parts[0]:
+        raise ValueError("Invalid email format")
+    
+    name_part = parts[0]
+    
+    # Check if name part contains a period
+    if "." not in name_part:
+        raise ValueError("Email name part must contain a period (firstname.lastname)")
+    
+    # Split name part on period
+    name_components = name_part.split(".")
+    if len(name_components) != 2:
+        raise ValueError("Email name part must have exactly one period (firstname.lastname)")
+    
+    first, last = name_components
+    
+    # Check that both parts are not empty
+    if not first or not last:
+        raise ValueError("Both first and last name parts must be non-empty")
+    
     return f"{last.capitalize()}, {first.capitalize()}"
 
 def calculate_bug_priority(severity, assigned_team_size):
